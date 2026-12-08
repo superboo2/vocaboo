@@ -1540,12 +1540,12 @@ msgstr "Что это значит"
 
 msgid ""
 "Purple: all your words. Green: the words you knew at that time. Red: "
-"forgotten words, you knew them once but not at that time; they come back in "
-"tests."
+"forgotten words, a wrong answer in a direction you knew, not known again by "
+"then; they come back in tests."
 msgstr ""
 "Фиолетовым: все твои слова. Зелёным: слова, которые были известны в тот "
-"момент. Красным: забытые слова – когда-то были известны, но в тот момент "
-"нет; они вернутся в тестах."
+"момент. Красным: забытые слова – ошибка в направлении, которое уже "
+"получалось, и в тот момент ещё не выученные снова; они вернутся в тестах."
 
 msgid "You know a word when every tested direction got 2× in a row 😎 or 🤔."
 msgstr ""
@@ -2825,3 +2825,36 @@ msgstr "Отложено: %(word)s"
 #, python-format
 msgid "Deleted: %(word)s"
 msgstr "Удалено: %(word)s"
+
+msgid "Last 7 days of learning"
+msgstr "Последние 7 дней учёбы"
+
+msgid ""
+"Up: words you know since that day (right twice in a row in every tested "
+"direction), also words you know again. Down: forgotten words, a wrong answer"
+" in a direction you knew. The small number above: words added. Days without "
+"tests and new words are left out."
+msgstr ""
+"Вверх: слова, которые ты знаешь с этого дня (в каждом проверенном "
+"направлении 2 раза подряд верно), и те, что знаешь снова. Вниз: забытые "
+"слова, ошибка в направлении, которое уже получалось. Маленькое число сверху:"
+" добавленные слова. Дни без тестов и без новых слов пропускаются."
+
+#, python-format
+msgid "%(date)s: you know +%(learned)s, forgotten %(forgotten)s, added %(added)s"
+msgstr "%(date)s: знаешь +%(learned)s, забыто %(forgotten)s, добавлено %(added)s"
+
+#, python-format
+msgid "+%(learned)s you know · −%(forgotten)s forgotten · +%(added)s added"
+msgstr "+%(learned)s знаешь · −%(forgotten)s забыто · +%(added)s добавлено"
+
+msgid "No word became known or was forgotten in these days."
+msgstr "За эти дни ни одно слово не стало «знаешь» и не было забыто."
+
+#, python-format
+msgid "Words added: %(count)s."
+msgstr "Добавлено слов: %(count)s."
+
+msgctxt "words in the chart"
+msgid "added"
+msgstr "добавлено"

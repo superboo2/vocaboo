@@ -42,6 +42,8 @@ def dashboard(request):
             "daily_goal": daily_goal,
             # Days in a row (with a goal: days with the goal reached), grey until today counts
             "streak": stats.day_streak(request.user) if today else None,
+            # The last active days: words you know, forgotten and added (a chart under Today)
+            "recent": stats.recent_days(request.user) if today else None,
             # Words saved for later, waiting for a translation (a card above the decks)
             "pending_count": vocabulary_services.pending_words(request.user).count(),
             # The short guide: by itself until it is closed once, again with ?tour=1 (help)

@@ -1520,12 +1520,12 @@ msgstr "Cosa significa"
 
 msgid ""
 "Purple: all your words. Green: the words you knew at that time. Red: "
-"forgotten words, you knew them once but not at that time; they come back in "
-"tests."
+"forgotten words, a wrong answer in a direction you knew, not known again by "
+"then; they come back in tests."
 msgstr ""
 "Viola: tutte le tue parole. Verde: le parole che sapevi in quel momento. "
-"Rosso: parole dimenticate, che hai saputo una volta ma non in quel momento; "
-"tornano nei test."
+"Rosso: parole dimenticate, un errore in una direzione che sapevi, non ancora"
+" sapute di nuovo in quel momento; tornano nei test."
 
 msgid "You know a word when every tested direction got 2× in a row 😎 or 🤔."
 msgstr ""
@@ -2787,3 +2787,36 @@ msgstr "In sospeso: %(word)s"
 #, python-format
 msgid "Deleted: %(word)s"
 msgstr "Eliminata: %(word)s"
+
+msgid "Last 7 days of learning"
+msgstr "Gli ultimi 7 giorni di studio"
+
+msgid ""
+"Up: words you know since that day (right twice in a row in every tested "
+"direction), also words you know again. Down: forgotten words, a wrong answer"
+" in a direction you knew. The small number above: words added. Days without "
+"tests and new words are left out."
+msgstr ""
+"Su: parole che sai da quel giorno (giuste due volte di fila in ogni "
+"direzione testata), anche quelle che sai di nuovo. Giù: parole dimenticate, "
+"un errore in una direzione che sapevi. Il numero piccolo sopra: parole "
+"aggiunte. I giorni senza test e senza parole nuove vengono saltati."
+
+#, python-format
+msgid "%(date)s: you know +%(learned)s, forgotten %(forgotten)s, added %(added)s"
+msgstr "%(date)s: sai +%(learned)s, dimenticate %(forgotten)s, aggiunte %(added)s"
+
+#, python-format
+msgid "+%(learned)s you know · −%(forgotten)s forgotten · +%(added)s added"
+msgstr "+%(learned)s sai · −%(forgotten)s dimenticate · +%(added)s aggiunte"
+
+msgid "No word became known or was forgotten in these days."
+msgstr "In questi giorni nessuna parola è diventata «sai» né è stata dimenticata."
+
+#, python-format
+msgid "Words added: %(count)s."
+msgstr "Parole aggiunte: %(count)s."
+
+msgctxt "words in the chart"
+msgid "added"
+msgstr "aggiunte"

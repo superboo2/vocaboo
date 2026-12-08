@@ -1,0 +1,33 @@
+{% load i18n %}
+{# The last active days on the dashboard (study/stats.py recent_days): words you know since #}
+{# that day go up, forgotten words down (one scale), added words small above each day. Days #}
+{# without answers and new words are left out. #}
+<section class="recent-days card-section" aria-label="{% translate 'Last 7 days of learning' %}">
+  <h2 class="section-title">{% translate "Last 7 days of learning" %}</h2>
+  {% if recent.has_bars %}
+    <div class="chart-legend muted">
+      {# The keys have the colours of the bars; added has no bar, only the grey number #}
+      <span class="chart-legend-item"><span class="days-key"></span> {% translate "you know" context "words in the chart" %} <strong>+{{ recent.learned }}</strong></span>
+      <span class="chart-legend-item"><span class="days-key days-key-down"></span> {% translate "forgotten" context "words in the chart" %} <strong>−{{ recent.forgotten }}</strong></span>
+      <span class="chart-legend-item">{% translate "added" context "words in the chart" %} <strong>+{{ recent.added }}</strong></span>
+      <details class="chart-info"><summary aria-label="{% translate "What it means" %}">ⓘ</summary><p>{% translate "Up: words you know since that day (right twice in a row in every tested direction), also words you know again. Down: forgotten words, a wrong answer in a direction you knew. The small number above: words added. Days without tests and new words are left out." %}</p></details>
+    </div>
+    <div class="days-chart" role="img" aria-label="{{ recent.summary }}">
+      {% for day in recent.days %}
+        <span class="days-day" title="{{ day.title }}">
+          <small class="days-added">{{ day.added }}</small>
+          {# The value sits right on its bar, above it up and under it down #}
+          <span class="days-up" style="flex-grow: {{ recent.up_share }}">
+            <span class="days-bar" style="height: {{ day.up }}%">{% if day.learned %}<small class="days-value">{{ day.learned }}</small>{% endif %}</span>
+          </span>
+          <span class="days-down" style="flex-grow: {{ recent.down_share }}">
+            <span class="days-bar" style="height: {{ day.down }}%">{% if day.forgotten %}<small class="days-value">{{ day.forgotten }}</small>{% endif %}</span>
+          </span>
+          <small class="days-label">{{ day.weekday }}<br>{{ day.date }}</small>
+        </span>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">{{ recent.empty_text }}</p>
+  {% endif %}
+</section>

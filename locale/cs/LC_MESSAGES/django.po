@@ -1519,12 +1519,12 @@ msgstr "Co to znamená"
 
 msgid ""
 "Purple: all your words. Green: the words you knew at that time. Red: "
-"forgotten words, you knew them once but not at that time; they come back in "
-"tests."
+"forgotten words, a wrong answer in a direction you knew, not known again by "
+"then; they come back in tests."
 msgstr ""
 "Fialově: všechna tvoje slovíčka. Zeleně: slovíčka, která tehdy byla naučená."
-" Červeně: zapomenutá slovíčka – někdy byla naučená, ale tehdy ne; vrátí se "
-"ti v testech."
+" Červeně: zapomenutá slovíčka – chyba ve směru, který už šel, a tehdy ještě "
+"znovu naučená nebyla; vrátí se ti v testech."
 
 msgid "You know a word when every tested direction got 2× in a row 😎 or 🤔."
 msgstr "Umíš = v každém testovaném směru 2× za sebou 😎 nebo 🤔."
@@ -2769,3 +2769,36 @@ msgstr "Odloženo: %(word)s"
 #, python-format
 msgid "Deleted: %(word)s"
 msgstr "Smazáno: %(word)s"
+
+msgid "Last 7 days of learning"
+msgstr "Posledních 7 dní učení"
+
+msgid ""
+"Up: words you know since that day (right twice in a row in every tested "
+"direction), also words you know again. Down: forgotten words, a wrong answer"
+" in a direction you knew. The small number above: words added. Days without "
+"tests and new words are left out."
+msgstr ""
+"Nahoru: slovíčka, která od toho dne umíš (v každém testovaném směru 2× za "
+"sebou správně), i ta, která umíš znovu. Dolů: zapomenutá slovíčka, chyba ve "
+"směru, který už šel. Malé číslo nahoře: přidaná slovíčka. Dny bez testu a "
+"bez nových slovíček se přeskočí."
+
+#, python-format
+msgid "%(date)s: you know +%(learned)s, forgotten %(forgotten)s, added %(added)s"
+msgstr "%(date)s: umíš +%(learned)s, zapomenuto %(forgotten)s, přidáno %(added)s"
+
+#, python-format
+msgid "+%(learned)s you know · −%(forgotten)s forgotten · +%(added)s added"
+msgstr "+%(learned)s umíš · −%(forgotten)s zapomenuto · +%(added)s přidáno"
+
+msgid "No word became known or was forgotten in these days."
+msgstr "V těchto dnech nepřibylo žádné „umíš“ ani zapomenuté slovíčko."
+
+#, python-format
+msgid "Words added: %(count)s."
+msgstr "Přidaná slovíčka: %(count)s."
+
+msgctxt "words in the chart"
+msgid "added"
+msgstr "přidáno"

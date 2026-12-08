@@ -55,6 +55,8 @@ WEEKDAY_SHORT = [
 
 # Days in the bar chart of the dashboard (today is the last one)
 WEEK_DAYS = 7
+# Active days (an answer or a new word) in the chart of the last days on the dashboard
+RECENT_DAYS = 7
 
 # Periods of the fun facts: key in the URL (?period=30) → (days or None for all, name)
 PERIODS = {
@@ -489,40 +491,145 @@ def _words_chart(terms, logs, known_now, today):
     return chart
 
 
+def _replay(logs):
+    """Goes through the answers (_logs, oldest first) and says what each one did to its word.
+    The one place of the rules for the words chart and the last active days.
+
+    Yields (reviewed_at, term_id, event, known, forgotten) for each answer:
+    - event "learned": the word became known ("umíš", is_known), also when it was known before;
+    - event "forgot": a wrong answer (😕 or 😵) in a direction that was right KNOWN_STREAK
+      times in a row before. The first test of a new direction is not forgetting: the word
+      only stops being known until that direction is right twice too;
+    - known, forgotten: the sets of words after this answer (the same sets every time). A word
+      stays forgotten until it is known again.
+    """
+    streaks = {}  # {term: {direction: right answers in a row}}
+    known = set()
+    forgotten = set()
+    for reviewed_at, result, *_rest, term_id, direction in logs:
+        directions = streaks.setdefault(term_id, {})
+        before = directions.get(direction, 0)
+        directions[direction] = before + 1 if result == Result.CORRECT else 0
+        event = None
+        if result != Result.CORRECT and before >= KNOWN_STREAK and term_id not in forgotten:
+            forgotten.add(term_id)
+            event = "forgot"
+        if is_known(directions.values()):
+            if term_id not in known:
+                known.add(term_id)
+                forgotten.discard(term_id)
+                event = "learned"
+        else:
+            known.discard(term_id)
+        yield reviewed_at, term_id, event, known, forgotten
+
+
 def _known_counts(nexts, logs, known_now):
     """Known and forgotten words at each point (its end is the day in nexts), counted again
-    from the history (the answers up to the end of each point). Both are the state then, so
-    both grow slowly as you learn:
+    from the history (_replay, the answers up to the end of each point). Both are the state
+    then, so both grow slowly as you learn:
 
     - known: words you know then ("umíš", is_known); the last point is the number of the card
       above (known_words);
-    - forgotten: words you knew at least once but not then. Words never known are in neither.
+    - forgotten: words with a wrong answer in a direction you knew, not known again since.
     """
     ends = [_day_start(day) for day in nexts]
-    streaks = {}  # {term: {direction: right answers in a row}}
-    known = set()
-    ever = set()
     known_counts = []
     forgotten_counts = []
-    index = 0
+    known = forgotten = 0
+    answers = _replay(logs)
+    # The next answer (already counted in the sets it yields, so they are read right away)
+    waiting = next(answers, None)
     for end in ends:
-        while index < len(logs) and logs[index][0] < end:
-            _reviewed, result, *_rest, term_id, direction = logs[index]
-            directions = streaks.setdefault(term_id, {})
-            directions[direction] = (
-                directions.get(direction, 0) + 1 if result == Result.CORRECT else 0
-            )
-            if is_known(directions.values()):
-                known.add(term_id)
-                ever.add(term_id)
-            else:
-                known.discard(term_id)
-            index += 1
-        known_counts.append(len(known))
-        forgotten_counts.append(len(ever - known))
+        while waiting and waiting[0] < end:
+            known, forgotten = len(waiting[3]), len(waiting[4])
+            waiting = next(answers, None)
+        known_counts.append(known)
+        forgotten_counts.append(forgotten)
     known_counts[-1] = known_now
-    forgotten_counts[-1] = max(len(ever) - known_now, 0)
     return known_counts, forgotten_counts
+
+
+def recent_days(user, now=None):
+    """The last RECENT_DAYS active days for the chart on the dashboard (the oldest first).
+    An active day has an answer in a test or a new word, days without them are left out.
+    For each day: words you know since that day ("umíš", also known again), words forgotten
+    that day (_replay) and words added. None without any active day; without a word known or
+    forgotten in these days only a sentence (has_bars, empty_text).
+
+    The bars of known go up and of forgotten down, on one scale: the height of each part
+    (up_share, down_share) is its highest day, so 2 up are as long as 2 down."""
+    now = now or timezone.now()
+    today = _local_day(now)
+    learned = {}
+    forgotten = {}
+    logs = _logs(user)
+    for reviewed_at, term_id, event, _known, _forgotten in _replay(logs):
+        if event == "learned":
+            learned.setdefault(_local_day(reviewed_at), set()).add(term_id)
+        elif event == "forgot":
+            forgotten.setdefault(_local_day(reviewed_at), set()).add(term_id)
+    added = Counter(
+        _local_day(created)
+        for created in Term.objects.filter(owner=user).values_list("created_at", flat=True)
+    )
+    answered = {_local_day(log[0]) for log in logs}
+    days = sorted(day for day in answered | set(added) if day <= today)[-RECENT_DAYS:]
+    if not days:
+        return None
+    rows = [
+        (day, len(learned.get(day, ())), len(forgotten.get(day, ())), added[day]) for day in days
+    ]
+    top_up = max(row[1] for row in rows)
+    top_down = max(row[2] for row in rows)
+    totals = {
+        "learned": sum(row[1] for row in rows),
+        "forgotten": sum(row[2] for row in rows),
+        "added": sum(row[3] for row in rows),
+    }
+    return {
+        **totals,
+        # Each part of the chart at least 1, so the line in the middle always has room
+        "up_share": max(top_up, 1),
+        "down_share": max(top_down, 1),
+        "days": [
+            {
+                "weekday": (
+                    pgettext("weekday short", "today")
+                    if day == today
+                    else str(WEEKDAY_SHORT[day.weekday()])
+                ),
+                "date": _short_date(day),
+                "learned": f"+{up}" if up else "",
+                "forgotten": f"−{down}" if down else "",
+                "added": f"+{new}" if new else "·",
+                "up": f"{100 * up / max(top_up, 1):.0f}",
+                "down": f"{100 * down / max(top_down, 1):.0f}",
+                "title": _(
+                    "%(date)s: you know +%(learned)s, forgotten %(forgotten)s, added %(added)s"
+                )
+                % {
+                    "date": _short_date(day),
+                    "learned": up,
+                    "forgotten": down,
+                    "added": new,
+                },
+            }
+            for day, up, down, new in rows
+        ],
+        "summary": _("+%(learned)s you know · −%(forgotten)s forgotten · +%(added)s added")
+        % totals,
+        # Without a word known or forgotten the chart would be empty: a sentence instead
+        "has_bars": bool(totals["learned"] or totals["forgotten"]),
+        "empty_text": " ".join(
+            [_("No word became known or was forgotten in these days.")]
+            + (
+                [_("Words added: %(count)s.") % {"count": totals["added"]}]
+                if totals["added"]
+                else []
+            )
+        ),
+    }
 
 
 # The words chart: by days up to 2 weeks after the first word, by weeks up to 4 months, by

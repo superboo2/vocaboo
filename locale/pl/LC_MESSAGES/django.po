@@ -1540,12 +1540,12 @@ msgstr "Co to znaczy"
 
 msgid ""
 "Purple: all your words. Green: the words you knew at that time. Red: "
-"forgotten words, you knew them once but not at that time; they come back in "
-"tests."
+"forgotten words, a wrong answer in a direction you knew, not known again by "
+"then; they come back in tests."
 msgstr ""
 "Fioletowe: wszystkie twoje słówka. Zielone: słówka, które były wtedy "
-"nauczone. Czerwone: zapomniane słówka – kiedyś były nauczone, ale wtedy nie;"
-" wrócą w testach."
+"nauczone. Czerwone: zapomniane słówka – błąd w kierunku, który już szedł, i "
+"wtedy jeszcze nie nauczone ponownie; wrócą w testach."
 
 msgid "You know a word when every tested direction got 2× in a row 😎 or 🤔."
 msgstr ""
@@ -2837,3 +2837,36 @@ msgstr "Zapisano na później: %(word)s"
 #, python-format
 msgid "Deleted: %(word)s"
 msgstr "Usunięto: %(word)s"
+
+msgid "Last 7 days of learning"
+msgstr "Ostatnie 7 dni nauki"
+
+msgid ""
+"Up: words you know since that day (right twice in a row in every tested "
+"direction), also words you know again. Down: forgotten words, a wrong answer"
+" in a direction you knew. The small number above: words added. Days without "
+"tests and new words are left out."
+msgstr ""
+"W górę: słówka, które znasz od tego dnia (w każdym testowanym kierunku 2× z "
+"rzędu dobrze), także te, które znasz ponownie. W dół: zapomniane słówka, "
+"błąd w kierunku, który już szedł. Mała liczba u góry: dodane słówka. Dni bez"
+" testu i bez nowych słówek są pomijane."
+
+#, python-format
+msgid "%(date)s: you know +%(learned)s, forgotten %(forgotten)s, added %(added)s"
+msgstr "%(date)s: znasz +%(learned)s, zapomniane %(forgotten)s, dodane %(added)s"
+
+#, python-format
+msgid "+%(learned)s you know · −%(forgotten)s forgotten · +%(added)s added"
+msgstr "+%(learned)s znasz · −%(forgotten)s zapomniane · +%(added)s dodane"
+
+msgid "No word became known or was forgotten in these days."
+msgstr "W tych dniach żadne słówko nie przeszło do „znasz” ani nie zostało zapomniane."
+
+#, python-format
+msgid "Words added: %(count)s."
+msgstr "Dodane słówka: %(count)s."
+
+msgctxt "words in the chart"
+msgid "added"
+msgstr "dodane"

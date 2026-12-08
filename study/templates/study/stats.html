@@ -48,7 +48,7 @@
             {% if stats.has_logs %}
               <span class="chart-legend-item"><span class="chart-key"></span> {% translate "you know" context "words in the chart" %} <strong>{{ stats.words_chart.known }}</strong></span>
               <span class="chart-legend-item"><span class="chart-key chart-key-forgotten"></span> {% translate "forgotten" context "words in the chart" %} <strong>{{ stats.words_chart.forgotten }}</strong></span>
-              <details class="chart-info"><summary aria-label="{% translate "What it means" %}">ⓘ</summary><p>{% translate "Purple: all your words. Green: the words you knew at that time. Red: forgotten words, you knew them once but not at that time; they come back in tests." %}</p>{# When you know a word, with the smileys of the test buttons that count as right #}<p>{% translate "You know a word when every tested direction got 2× in a row 😎 or 🤔." %}</p></details>
+              <details class="chart-info"><summary aria-label="{% translate "What it means" %}">ⓘ</summary><p>{% translate "Purple: all your words. Green: the words you knew at that time. Red: forgotten words, a wrong answer in a direction you knew, not known again by then; they come back in tests." %}</p>{# When you know a word, with the smileys of the test buttons that count as right #}<p>{% translate "You know a word when every tested direction got 2× in a row 😎 or 🤔." %}</p></details>
             {% endif %}
           </div>
           {% include "study/_chart.html" with chart=stats.words_chart label=stats.words_chart.subtitle %}

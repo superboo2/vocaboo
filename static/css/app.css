@@ -2993,6 +2993,121 @@ button.test-button {
   font-weight: bold;
 }
 
+/* The last active days (_recent_days.html): words you know go up in the full colour, the
+   forgotten ones down in the light one, from one line in the middle. The two parts grow by
+   their highest day (up_share, down_share), so both use one scale. */
+.days-chart {
+  display: flex;
+  gap: 0.25rem;
+  height: 11rem;
+  margin-top: 0.75rem;
+}
+
+.days-day {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+}
+
+.days-added,
+.days-value,
+.days-label {
+  font-size: 0.75rem;
+  color: var(--pico-muted-color);
+  white-space: nowrap;
+}
+
+.days-added {
+  margin-bottom: 0.2rem;
+}
+
+.days-label {
+  margin-top: 0.35rem;
+  text-align: center;
+  line-height: 1.3;
+}
+
+/* Room for the value on the bar: above up, under down (the same on both sides, so the
+   rest of both parts keeps one scale) */
+.days-up,
+.days-down {
+  display: flex;
+  flex-basis: 0;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.days-up {
+  justify-content: flex-end;
+  padding-top: 1rem;
+}
+
+/* The line in the middle, across all days */
+.days-down {
+  justify-content: flex-start;
+  padding-bottom: 1rem;
+  border-top: 1px solid var(--pico-muted-border-color);
+}
+
+/* The keys of the legend above the chart, in the colours of the bars */
+.days-key {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.15rem;
+  vertical-align: -0.05rem;
+  border-radius: 2px;
+  background: var(--primary);
+}
+
+.days-key-down {
+  background: var(--primary-light);
+}
+
+.days-bar {
+  position: relative;
+  width: 60%;
+  border-radius: var(--radius-small) var(--radius-small) 0 0;
+  background: var(--primary);
+}
+
+.days-down .days-bar {
+  border-radius: 0 0 var(--radius-small) var(--radius-small);
+  background: var(--primary-light);
+}
+
+.days-bar .days-value {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.days-up .days-value {
+  bottom: 100%;
+  color: var(--primary-dark);
+  font-weight: bold;
+}
+
+.days-down .days-value {
+  top: 100%;
+}
+
+/* On a phone the dates are only just narrower than their days */
+@media (max-width: 576px) {
+  .days-label {
+    font-size: 0.68rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .days-label {
+    font-size: 0.62rem;
+    letter-spacing: -0.02em;
+  }
+}
+
 @media (max-width: 576px) {
   .today-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));

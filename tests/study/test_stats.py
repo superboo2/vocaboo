@@ -84,7 +84,9 @@ def test_totals_streak_and_charts(user, deck):
         "21. 9.: slovíček 1, umíš 0, zapomenuto 0",
         "28. 9.: slovíček 1, umíš 0, zapomenuto 0",
         "5. 10.: slovíček 1, umíš 1, zapomenuto 0",
-        "12. 10.: slovíček 2, umíš 1, zapomenuto 0",
+        # The wrong answer after right ones is forgetting (from the history); known on the last
+        # point is the card above (the review state set by hand here)
+        "12. 10.: slovíček 2, umíš 1, zapomenuto 1",
     ]
     assert chart["subtitle"] == "Slovíček celkem po týdnech od 14. 9. 2026"
     assert [tick["label"] for tick in chart["ticks"]] == ["0", "1", "2", "3", "4"]
@@ -661,3 +663,120 @@ def test_learned_waits_for_the_other_direction(user, deck):
 
     # Yesterday (not 3 days ago, when only EN → CS was right twice), nothing today
     assert [bar["value"] for bar in learned["bars"]][-3:] == ["0", "1", "0"]
+
+
+def test_recent_days_leave_out_days_without_learning(user, deck):
+    cat = vocabulary.add_term(deck, foreign="cat", native="kočka").term
+    dog = vocabulary.add_term(deck, foreign="dog", native="pes").term
+    Term.objects.filter(pk=cat.pk).update(created_at=NOW - timedelta(days=10))
+    Term.objects.filter(pk=dog.pk).update(created_at=NOW - timedelta(days=4))
+    # cat: known 8 days ago, forgotten 4 days ago, known again 2 days ago
+    answer(user, cat, 9)
+    answer(user, cat, 8)
+    answer(user, cat, 4, Result.WRONG, "dontknow")
+    answer(user, cat, 3)
+    answer(user, cat, 2)
+
+    recent = stats.recent_days(user, now=NOW)
+
+    # Only the days with an answer or a new word, the oldest first
+    days = recent["days"]
+    assert [day["date"] for day in days] == [
+        "4. 10.",
+        "5. 10.",
+        "6. 10.",
+        "10. 10.",
+        "11. 10.",
+        "12. 10.",
+    ]
+    assert [day["weekday"] for day in days][:2] == ["ne", "po"]
+    assert [day["learned"] for day in days] == ["", "", "+1", "", "", "+1"]
+    assert [day["forgotten"] for day in days] == ["", "", "", "−1", "", ""]
+    assert [day["added"] for day in days] == ["+1", "·", "·", "+1", "·", "·"]
+    # One scale: the highest day is the whole part, a day without a change has no bar
+    assert [day["up"] for day in days] == ["0", "0", "100", "0", "0", "100"]
+    assert days[3]["down"] == "100"
+    assert days[3]["title"] == "10. 10.: umíš +0, zapomenuto 1, přidáno 1"
+    assert (recent["learned"], recent["forgotten"], recent["added"]) == (2, 1, 2)
+    assert recent["summary"] == "+2 umíš · −1 zapomenuto · +2 přidáno"
+
+
+def test_recent_days_are_the_last_seven_active_days(user, deck):
+    for days_ago in range(9):
+        term = vocabulary.add_term(deck, foreign=f"word {days_ago}", native="slovo").term
+        Term.objects.filter(pk=term.pk).update(created_at=NOW - timedelta(days=days_ago))
+
+    days = stats.recent_days(user, now=NOW)["days"]
+
+    assert len(days) == stats.RECENT_DAYS
+    assert days[0]["date"] == "8. 10."
+    assert days[-1]["weekday"] == "dnes"
+
+
+def test_recent_days_without_words_and_answers(user, deck):
+    assert stats.recent_days(user, now=NOW) is None
+
+
+def test_first_test_of_a_new_direction_is_not_forgetting(user, deck):
+    cat = vocabulary.add_term(deck, foreign="cat", native="kočka").term
+    Term.objects.filter(pk=cat.pk).update(created_at=NOW - timedelta(days=6))
+    # Known in EN → CS, then CS → EN for the first time: not known any more, not forgotten
+    answer(user, cat, 5)
+    answer(user, cat, 4)
+    answer(user, cat, 3, direction=Direction.N2F)
+    # Wrong in CS → EN, which was never right twice: still not forgetting
+    answer(user, cat, 2, Result.WRONG, "dontknow", direction=Direction.N2F)
+
+    chart = stats.user_statistics(user, now=NOW)["words_chart"]
+    recent = stats.recent_days(user, now=NOW)
+
+    assert chart["forgotten"] == 0
+    assert recent["forgotten"] == 0 and recent["learned"] == 1
+
+    # Wrong in EN → CS, which was right twice: forgotten
+    answer(user, cat, 1, Result.WRONG, "dontknow")
+
+    assert stats.user_statistics(user, now=NOW)["words_chart"]["forgotten"] == 1
+    assert stats.recent_days(user, now=NOW)["forgotten"] == 1
+
+
+def test_dashboard_shows_the_last_active_days(client, user, deck):
+    cat = vocabulary.add_term(deck, foreign="cat", native="kočka").term
+    # Known yesterday: the chart has a bar
+    answer(user, cat, 2)
+    answer(user, cat, 1)
+    client.force_login(user)
+
+    html = client.get(reverse("dashboard")).content.decode()
+
+    assert "Posledních 7 dní učení" in html
+    # The two days of the answers and today with the new word
+    assert html.count('class="days-day"') == 3
+    # The legend has the colours of the bars and the numbers of the days
+    assert html.count('class="days-key') == 2
+    assert "umíš <strong>+1</strong>" in html and "přidáno <strong>+1</strong>" in html
+
+
+def test_dashboard_without_words_has_no_last_days(client, user, deck):
+    client.force_login(user)
+
+    html = client.get(reverse("dashboard")).content.decode()
+
+    assert 'class="days-chart"' not in html
+
+
+def test_recent_days_without_known_or_forgotten_words_have_a_sentence(client, user, deck):
+    cat = vocabulary.add_term(deck, foreign="cat", native="kočka").term
+    vocabulary.add_term(deck, foreign="dog", native="pes")
+    answer(user, cat, 0, Result.WRONG, "dontknow")
+
+    recent = stats.recent_days(user)
+
+    assert not recent["has_bars"]
+    assert recent["empty_text"] == (
+        "V těchto dnech nepřibylo žádné „umíš“ ani zapomenuté slovíčko. Přidaná slovíčka: 2."
+    )
+    client.force_login(user)
+    html = client.get(reverse("dashboard")).content.decode()
+    assert "Posledních 7 dní učení" in html and "Přidaná slovíčka: 2." in html
+    assert 'class="days-chart"' not in html

@@ -55,6 +55,7 @@
     </div>
     </section>
     {% include "study/_today.html" %}
+    {% if recent %}{% include "study/_recent_days.html" %}{% endif %}
   {% else %}
     <section class="card-section">
       <p>{% translate "You have no decks yet. Start by creating one." %}</p>

@@ -1536,12 +1536,12 @@ msgstr "Ce que ça veut dire"
 
 msgid ""
 "Purple: all your words. Green: the words you knew at that time. Red: "
-"forgotten words, you knew them once but not at that time; they come back in "
-"tests."
+"forgotten words, a wrong answer in a direction you knew, not known again by "
+"then; they come back in tests."
 msgstr ""
 "Violet : tous tes mots. Vert : les mots que tu connaissais à ce moment-là. "
-"Rouge : les mots oubliés, connus une fois mais pas à ce moment-là ; ils "
-"reviennent dans les tests."
+"Rouge : les mots oubliés, une erreur dans un sens que tu connaissais, pas "
+"encore connus de nouveau à ce moment-là ; ils reviennent dans les tests."
 
 msgid "You know a word when every tested direction got 2× in a row 😎 or 🤔."
 msgstr "Tu connais un mot quand chaque sens testé a eu 2× d'affilée 😎 ou 🤔."
@@ -2824,3 +2824,37 @@ msgstr "Pour plus tard : %(word)s"
 #, python-format
 msgid "Deleted: %(word)s"
 msgstr "Supprimé : %(word)s"
+
+msgid "Last 7 days of learning"
+msgstr "Les 7 derniers jours d'apprentissage"
+
+msgid ""
+"Up: words you know since that day (right twice in a row in every tested "
+"direction), also words you know again. Down: forgotten words, a wrong answer"
+" in a direction you knew. The small number above: words added. Days without "
+"tests and new words are left out."
+msgstr ""
+"En haut : les mots que tu connais depuis ce jour (justes deux fois de suite "
+"dans chaque sens testé), y compris ceux que tu connais de nouveau. En bas : "
+"les mots oubliés, une erreur dans un sens que tu connaissais. Le petit "
+"nombre au-dessus : les mots ajoutés. Les jours sans test ni nouveau mot sont"
+" sautés."
+
+#, python-format
+msgid "%(date)s: you know +%(learned)s, forgotten %(forgotten)s, added %(added)s"
+msgstr "%(date)s : tu connais +%(learned)s, oubliés %(forgotten)s, ajoutés %(added)s"
+
+#, python-format
+msgid "+%(learned)s you know · −%(forgotten)s forgotten · +%(added)s added"
+msgstr "+%(learned)s tu connais · −%(forgotten)s oubliés · +%(added)s ajoutés"
+
+msgid "No word became known or was forgotten in these days."
+msgstr "Ces jours-ci, aucun mot n'est devenu « connu » ni n'a été oublié."
+
+#, python-format
+msgid "Words added: %(count)s."
+msgstr "Mots ajoutés : %(count)s."
+
+msgctxt "words in the chart"
+msgid "added"
+msgstr "ajoutés"
