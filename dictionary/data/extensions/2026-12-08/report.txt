@@ -1,0 +1,8 @@
+changed  ceases → cease (3rd person, form added)
+changed  firmer → firm (comparative, form added)
+changed  freed → free (past tense, form added)
+changed  laid → lay (past tense, form added; also the new phrase "get laid")
+changed  reamed → ream out (past tense, form added)
+changed  shrunk → shrink (past participle, form added)
+changed  slain → slay (past participle, form added)
+skipped  libs (unclear word: liberals or ad-libs)

@@ -200,6 +200,7 @@ názvy složek a popis jsou v překladech aplikace, takže nový jazyk potřebuj
 | 2026-11-02 | uk | 500 nejčastějších (band 1); strojový překlad, kontrola až na konci |
 | 2026-11-02-2 | de, fr, it, pl, ru, uk | 17 slov prvního slovníčku (`starter.py`), ručně |
 | 2026-11-09 | de, fr, it, pl, ru | stejných 500 pojmů jako ukrajinština v 2026-11-02 (band 1), aby i tyto jazyky měly témata (`MIN_TOPIC_TEXTS` = 500) a návrhy běžných slov; italština bez *will.verb.1* (v italštině je to jen koncovka); strojový překlad, kontrola až na konci |
+| 2026-12-08 | všech 9 | odložená slova z aplikace: 36 nových slov (41 pojmů, texty ve všech jazycích), tvary *shrunk*, *firmer*, *freed*, *laid* ke stávajícím slovům, k jejich 15 pojmům doplněné de, fr, it, pl, ru, uk; *libs* vynecháno (nejasné) |
 
 ## Pravidla pro balíček (prompt pro AI)
 
